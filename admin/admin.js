@@ -1,4 +1,39 @@
 (()=>{
+ const relayTest = new URLSearchParams(location.hash.slice(1)).get('relayTest');
+ if (relayTest !== null) { runRelayTest(relayTest); return; }
+// The diagnostic accepts only a public fixture. It never opens an insurer login.
+async function runRelayTest(target) {
+ const status = document.getElementById('connection');
+ const error = document.getElementById('error');
+ if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(target)) {
+  status.textContent = '테스트 주소를 확인해 주세요.';
+  return;
+ }
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.textContent = '테스트 숫자 전송';
+ status.textContent = '집 노트북 연결 시험';
+ document.getElementById('insurerCards').append(button);
+ const requestId = crypto.randomUUID();
+ button.onclick = async () => {
+  button.disabled = true;
+  error.textContent = '';
+  try {
+   const response = await fetch(target + '/relay-test', {
+    method:'POST', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
+    headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(12000),
+    body:JSON.stringify({requestId, fixture:'314159'})
+   });
+   const result = await response.json();
+   if (!response.ok || result.received !== true || result.requestId !== requestId)
+    throw new Error();
+   status.textContent = '노트북 봇 수신 확인';
+  } catch {
+   error.textContent = '수신을 확인하지 못했습니다. 같은 요청으로 다시 확인할 수 있습니다.';
+   button.disabled = false;
+  }
+ };
+}
  const insurers=[['lotte','롯데손해보험'],['samsung','삼성화재'],['meritz','메리츠화재'],['db','DB손해보험'],['kb','KB손해보험'],['hyundai','현대해상'],['hanwha','한화손해보험'],['heungkuk','흥국화재'],['hana','하나손해보험']];
  const prefix='/api/admin/v1/operator-login',clientId=crypto.randomUUID(),cards=new Map(),error=document.getElementById('error');let csrf='',timer,stopped=false,offset=0;
  async function request(path,options={}){const res=await fetch(path,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000),...options});const data=await res.json();if(!res.ok){if([401,403].includes(res.status))stopped=true;throw Error(data.error||'연결을 확인해 주세요.');}return data;}
