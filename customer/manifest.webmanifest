@@ -1,0 +1,1 @@
+{"id": "./", "name": "AI 보험 상담사", "short_name": "보험 상담", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#17121c", "theme_color": "#17121c", "lang": "ko", "icons": [{"src": "app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
