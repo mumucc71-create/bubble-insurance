@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+fs.mkdirSync('dist/server',{recursive:true});
+fs.mkdirSync('dist/static',{recursive:true});
+const names=['index.html','manifest.webmanifest','app-icon.svg','install.js','intro.js','coverage-entry.js','app.js','style.css','storage.js','health.js','existing.js','design.js','coverage.js','umbrella.js','survey.js','survey-result.js','address.js','admin-entry.js','admin/index.html','admin/admin.js','admin/admin.css','admin/device-setup.html','admin/device-setup.js'];
+const assets=Object.fromEntries(names.map(f=>['/'+(f==='index.html'?'':f),fs.readFileSync('public/'+f,'utf8')]));
+assets['/admin/sms-bot-instructions.txt']=fs.readFileSync('docs/INDEPENDENT-HOSTING.md','utf8');
+for(const name of ['protest-redacted.png','umbrella-check.png'])fs.copyFileSync('public/'+name,'dist/static/'+name);
+const modules=['worker/admin/sms-consent.js','worker/admin/operator-login.js','worker/admin/manual-input.js','worker/admin/work-queue.js','worker/coverage.js','worker/customer-session.js','worker/index.js'];
+fs.writeFileSync('dist/server/index.js','const ASSETS='+JSON.stringify(assets)+';\n'+modules.map(f=>fs.readFileSync(f,'utf8')).join('\n'));
+console.log('Built independent core and static assets. Deploy external/entry.mjs only.');

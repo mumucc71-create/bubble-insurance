@@ -1,0 +1,14 @@
+{
+  "name": "insurance-independent-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/external.test.mjs tests/coverage-entry.test.mjs tests/intro.test.mjs tests/coverage.test.mjs tests/manual-input.test.mjs",
+    "deploy:customer": "wrangler deploy --config wrangler.customer.jsonc",
+    "deploy:admin": "wrangler deploy --config wrangler.admin.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
