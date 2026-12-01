@@ -1,18 +1,27 @@
-(()=>{
-const url='https://isnhhkqorpntnsepiixw.supabase.co',key='sb_publishable_W1o4IMAHrP00Os2XGOKJ9Q_rWcXJLpe',api=url+'/functions/v1/insurance-api';
-const original=window.fetch.bind(window);let token='',timer;
+(async()=>{
+const api='https://isnhhkqorpntnsepiixw.supabase.co/functions/v1/insurance-api';
+const original=window.fetch.bind(window),savedKey='insurance-admin-device-v1',pendingKey='insurance-admin-pair-pending-v1';let token='';
+const message=document.getElementById('connectionMessage');
 window.fetch=(path,options={})=>{if(typeof path!=='string'||!path.startsWith('/api/'))return original(path,options);const headers=new Headers(options.headers);headers.set('Authorization','Bearer '+token);return original(api+path,{...options,headers,credentials:'omit'});};
-async function logout(){if(token)await original(url+'/auth/v1/logout',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token}});token='';clearTimeout(timer);location.reload();}
-document.getElementById('logout').onclick=e=>{e.preventDefault();logout();};
-document.getElementById('loginForm').onsubmit=async e=>{
- e.preventDefault();const button=e.target.querySelector('button'),message=document.getElementById('loginError');button.disabled=true;message.textContent='확인 중입니다.';
- try{
-  const response=await original(url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value})});
-  document.getElementById('password').value='';const data=await response.json();if(!response.ok)throw Error('이메일과 비밀번호를 확인해 주세요.');token=data.access_token;
-  const check=await window.fetch('/api/admin/session');if(!check.ok){token='';throw Error('이 계정의 관리자 연결이 아직 완료되지 않았습니다.');}
-  document.getElementById('login').hidden=true;document.querySelector('main').hidden=false;
-  const script=document.createElement('script');script.src='admin.js';document.body.append(script);
-  timer=setTimeout(logout,Math.min(data.expires_in*1000,3600000));
- }catch(error){message.textContent=error.message;}finally{button.disabled=false;}
-};
+try{
+ const code=new URLSearchParams(location.hash.slice(1)).get('connect');
+ let pending;
+ if(code&&/^[a-f0-9]{64}$/.test(code)){
+  try{pending=JSON.parse(localStorage.getItem(pendingKey)||'null');}catch{}
+  if(pending?.code!==code){pending={code,token:'d_'+[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('')};localStorage.setItem(pendingKey,JSON.stringify(pending));}
+  history.replaceState(null,'',location.pathname+location.search);
+ }else{try{pending=JSON.parse(localStorage.getItem(pendingKey)||'null');}catch{}}
+ if(pending){
+  message.textContent='이 기기를 연결하고 있습니다.';
+  const r=await original(api+'/api/admin/device-pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending),credentials:'omit'});const data=await r.json();
+  if(!r.ok)throw Error(data.error||'기기 연결을 확인해 주세요.');
+  localStorage.setItem(savedKey,pending.token);localStorage.removeItem(pendingKey);
+ }
+ token=localStorage.getItem(savedKey)||'';
+ if(!/^d_[a-f0-9]{64}$/.test(token)){message.textContent='처음 한 번만 이 기기용 연결 주소를 열어 주세요. 연결 후에는 이 주소로 바로 이용할 수 있습니다.';return;}
+ message.textContent='연결된 기기로 열고 있습니다.';
+ const check=await window.fetch('/api/admin/session');if(!check.ok){const data=await check.json();throw Error(data.error||'기기 연결을 확인해 주세요.');}
+ document.getElementById('deviceConnection').hidden=true;document.querySelector('main').hidden=false;
+ const script=document.createElement('script');script.src='admin.js?v=device-v1';document.body.append(script);
+}catch(e){message.textContent=e.message||'연결을 확인하고 다시 열어 주세요.';}
 })();
