@@ -1,0 +1,36 @@
+{
+  "name": "insurance-customer",
+  "main": "external/entry.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": {
+    "command": "node scripts/build.mjs"
+  },
+  "assets": {
+    "directory": "./dist/static",
+    "binding": "STATIC",
+    "run_worker_first": true
+  },
+  "vars": {
+    "APP_ROLE": "customer",
+    "CUSTOMER_ORIGIN": "https://insurance-customer.REPLACE_SUBDOMAIN.workers.dev",
+    "ADMIN_ORIGIN": "https://insurance-admin.REPLACE_SUBDOMAIN.workers.dev",
+    "OPERATOR_OWNER_SUBJECT": "insurance-owner",
+    "ADMIN_ACCOUNT_IDS": "[\"insurance-owner\"]"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "insurance",
+      "database_id": "REPLACE_D1_ID",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "REPLACE_R2_BUCKET"
+    }
+  ]
+}
