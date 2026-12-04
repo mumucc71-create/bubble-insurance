@@ -1,0 +1,1 @@
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});const target=all.find(c=>new URL(c.url).pathname.startsWith('/bubble-insurance/admin/'));if(target)return target.focus();return self.clients.openWindow('/bubble-insurance/admin/');})());});
