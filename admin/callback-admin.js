@@ -7,7 +7,24 @@
  const message=t=>status.textContent=t;
  const safeJson=async r=>{try{return await r.json()}catch{return {}}};
  const authHeaders={apikey:KEY,'Content-Type':'application/json'};
- function reset(){generation++;session=null;previous=null;clearTimeout(timer);body.replaceChildren();count.textContent='로그인 필요';login.hidden=false;refresh.hidden=true;logout.hidden=true;notify.hidden=true;}
+ const SESSION_KEY='bubble-insurance.callback-admin.session.v1';
+ function readSession(){try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return s&&typeof s.access==='string'&&typeof s.refresh==='string'&&Number.isFinite(s.expires)?s:null;}catch{return null;}}
+ function storeSession(s){session=s;try{localStorage.setItem(SESSION_KEY,JSON.stringify(s));}catch{}}
+ function signedInView(){login.hidden=true;refresh.hidden=false;logout.hidden=false;notify.hidden=false;}
+ function reset(forget=true){generation++;session=null;previous=null;clearTimeout(timer);if(forget)try{localStorage.removeItem(SESSION_KEY);}catch{}body.replaceChildren();count.textContent='로그인 필요';count.classList.remove('callback-active');login.hidden=false;refresh.hidden=true;logout.hidden=true;notify.hidden=true;}
+ function restore(){const saved=readSession();if(!saved){reset(false);return;}session=saved;signedInView();message('저장된 로그인 확인 중…');load();}
+ async function renewSession(activeGeneration){
+  const run=async()=>{
+   if(activeGeneration!==generation||!session)return;
+   const stored=readSession();if(stored&&stored.refresh!==session.refresh)session=stored;
+   if(session.expires>Date.now()+60000)return;
+   const res=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:authHeaders,body:JSON.stringify({refresh_token:session.refresh}),signal:AbortSignal.timeout(12000)});
+   const d=await safeJson(res);if(activeGeneration!==generation)return;
+   if(!res.ok||!d.access_token||!d.refresh_token){if([400,401,403].includes(res.status)){reset();throw Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');}throw Error('로그인 갱신 연결 오류 · 다시 확인해 주세요.');}
+   storeSession({access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in||3600)*1000});
+  };
+  if(navigator.locks?.request)await navigator.locks.request(SESSION_KEY,run);else await run();
+ }
  function schedule(){clearTimeout(timer);if(session&&!stopped&&!document.hidden)timer=setTimeout(load,15000);}
  function render(data){
   const n=Number(data.pending);count.textContent='예약 대기 '+n+'건';
@@ -35,11 +52,7 @@
   if(!session||busy||stopped)return;
   busy=true;refresh.disabled=true;const activeGeneration=generation;
   try{
-   if(session.expires<=Date.now()+60000){
-    const res=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:authHeaders,body:JSON.stringify({refresh_token:session.refresh}),signal:AbortSignal.timeout(12000)});
-    const d=await safeJson(res);if(activeGeneration!==generation)return;if(!res.ok||!d.access_token||!d.refresh_token){reset();throw Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');}
-    session={access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in||3600)*1000};
-   }
+   await renewSession(activeGeneration);if(activeGeneration!==generation||!session)return;
    const res=await fetch(BASE+'/functions/v1/insurance-api/api/admin/callback-reservations',{headers:{Authorization:'Bearer '+session.access},cache:'no-store',signal:AbortSignal.timeout(12000)});
    const data=await safeJson(res);
    if(activeGeneration!==generation)return;
@@ -56,8 +69,8 @@
    const res=await fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:authHeaders,body:JSON.stringify({email,password}),signal:AbortSignal.timeout(15000)});
    const data=await safeJson(res);
    if(!res.ok||!data.access_token||!data.refresh_token)throw Error('관리자 이메일과 비밀번호를 확인해 주세요.');
-   session={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+Number(data.expires_in||3600)*1000};
-   login.hidden=true;refresh.hidden=false;logout.hidden=false;notify.hidden=false;
+   storeSession({access:data.access_token,refresh:data.refresh_token,expires:Date.now()+Number(data.expires_in||3600)*1000});
+   signedInView();
    message('예약 목록을 확인하고 있습니다.');
   }catch(e){reset();message(e.message||'로그인 실패');}
   finally{login.elements.password.value='';button.disabled=false;busy=false;if(session)load();}
@@ -96,6 +109,7 @@
   finally{notify.disabled=false;}
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else load();});
- window.addEventListener('pagehide',()=>{stopped=true;reset();});window.addEventListener('pageshow',e=>{if(e.persisted){stopped=false;reset();}});
- reset();
+ window.addEventListener('storage',e=>{if(e.key!==SESSION_KEY)return;if(!e.newValue){reset(false);return;}const saved=readSession();if(saved){session=saved;signedInView();if(!busy)load();}});
+ window.addEventListener('pagehide',()=>{stopped=true;clearTimeout(timer);});window.addEventListener('pageshow',e=>{if(e.persisted){stopped=false;restore();}});
+ restore();
 })();
