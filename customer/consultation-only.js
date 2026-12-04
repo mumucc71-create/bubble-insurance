@@ -29,10 +29,22 @@ const introScreen=document.createElement('section');introScreen.id='introScreen'
 
 const intakeQuestions=[["surveyTarget","상담 대상 유형을 선택해 주세요.",["개인","사업자","개인 + 사업자"],false],["surveyPeople","가장 걱정되는 대상을 모두 선택해 주세요.",["나 자신","배우자","자녀","부모","회사","직원","가족 전체","특별히 없음"],true],["surveyRisks","개인적으로 가장 걱정되는 위험을 모두 선택해 주세요.",["사망 후 가족 생활비","암","뇌질환","심장질환","치매","간병","실손 부족","수술비","입원비","아프면 생활비 감소","교통사고","상해·골절","특별히 없음"],true],["surveyFamily","가족 책임과 관련해 해당되는 것을 모두 선택해 주세요.",["미성년 자녀가 있음","배우자 생활비가 걱정됨","부모 부양이 있음","자녀 교육비가 걱정됨","내가 사망하면 가족이 걱정됨","내가 아프면 가족 수입이 줄어듦","해당 없음"],true],["surveyCarer","내가 장기간 아프거나 간병이 필요하면 누가 돌봐줄 수 있나요?",["배우자","자녀","부모","형제자매","전문 간병인","간병할 사람 없음","잘 모름"],true],["surveyIncome","아프거나 다쳐서 3~6개월 일을 못 하면 생활비가 줄어드나요?",["크게 줄어든다","조금 줄어든다","영향 거의 없음","잘 모름"],false],["surveyHistory","보험 상담에 참고할 가족력을 모두 선택해 주세요.",["암 가족력","뇌질환 가족력","심장질환 가족력","치매 가족력","당뇨 가족력","정신질환 가족력","특별히 없음","잘 모름"],true],["surveyAccident","사고나 상해 위험과 관련해 해당되는 것을 모두 선택해 주세요.",["운전을 자주 함","장거리 운전","오토바이","위험한 직업","기계·공장","건설·고소작업","직원 사고 우려","골절·상해가 걱정됨","특별히 없음"],true],["surveyExisting","현재 준비되어 있는 보험을 모두 선택해 주세요.",["실손","암보험","뇌·심장","수술비","입원비","운전자","상해","간병·치매","사망보장","보험 없음","잘 모름"],true],["surveyDirection","보험 설계에서 선호하는 방향을 모두 선택해 주세요.",["저렴한 기본형","진단비 중심","통합치료비 중심","수술비 중심","간병","실손 보완","사망보장","운전자","상해·골절","종합 보장형","잘 모름"],true],["budget","월 보험료는 어느 정도가 편하신가요?",["3만원 이하","5만원 이하","10만원 이하","15만원 이하","20만원 이하","30만원 이상","제한 없음","아직 모름"],false]];
 let intake=null;
+let identifierEnabled=false;
+const countBanner=document.createElement('p');
+countBanner.id='applicationCountBanner';countBanner.hidden=true;
+countBanner.style.cssText='margin:8px auto 0;text-align:center;color:#ffb4d6;font-weight:700;font-size:14px;';
+document.querySelector('header').after(countBanner);
+async function refreshApplicationCount(){try{const res=await fetch('https://isnhhkqorpntnsepiixw.supabase.co/functions/v1/insurance-api/api/application-count',{cache:'no-store'});const d=await res.json();if(!res.ok||!Number.isInteger(d.manual)||!Number.isInteger(d.online))return;countBanner.textContent='누적 상담 신청 '+(d.manual+d.online).toLocaleString('ko-KR')+'건';countBanner.hidden=false;}catch{}}
+async function checkIdentifierConfig(){try{const r=await fetch('https://isnhhkqorpntnsepiixw.supabase.co/functions/v1/insurance-api/api/insurance-identifier-config',{cache:'no-store'});const d=await r.json();identifierEnabled=r.ok&&d.enabled===true;}catch{identifierEnabled=false;}}
+refreshApplicationCount();checkIdentifierConfig();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshApplicationCount();checkIdentifierConfig();}});
+setInterval(()=>{if(!document.hidden)refreshApplicationCount();},30000);
+
 const intakeKinds={direct:'바로 전화',callback:'전화 예약하기',meeting:'만나기로 약속하기'};
 const escIntake=introEscape;
-function startIntake(kind){
- intake={kind,phase:'identity',index:0,name:'',birthDate:'',answers:{},consent:false,sensitiveConsent:false,id:crypto.randomUUID()};
+async function startIntake(kind){
+ await checkIdentifierConfig();
+ intake={kind,phase:'identity',index:0,name:'',birthDate:'',rrn:'',identifierConsent:false,identifierEnabled,answers:{},consent:false,sensitiveConsent:false,id:crypto.randomUUID()};
  showIntake();
 }
 function showIntake(){
@@ -43,7 +55,7 @@ function showIntake(){
  const back='<button type="button" class="intro-back" data-intake-back>이전</button>';
  let content='';
  if(d.phase==='identity'){
-  content=`<h1>상담 전 고객 정보</h1><form id="intakeIdentity" ${style}><label class="field">이름<input name="name" required maxlength="60" autocomplete="name" value="${escIntake(d.name)}"></label><label class="field">생년월일 (선택)<input name="birthDate" type="date" min="1900-01-01" max="${today}" value="${escIntake(d.birthDate)}"></label><label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" name="consent" required ${d.consent?'checked':''} style="width:auto;flex:none"><span>상담 준비 및 예약을 위해 상담 담당자가 이름, 선택 입력한 생년월일, 설문 답변 및 예약 시 연락처와 희망 일시를 수집·이용하는 데 동의합니다. 상담 처리 목적으로 사용하며 목적이 달성되면 파기합니다. 동의하지 않을 권리가 있으며, 동의하지 않으면 이 양식으로 접수할 수 없습니다.</span></label><button class="primary" type="submit">다음</button></form>${back}`;
+  content=`<h1>상담 전 고객 정보</h1><form id="intakeIdentity" ${style}><label class="field">이름<input name="name" required maxlength="60" autocomplete="name" value="${escIntake(d.name)}"></label>${d.identifierEnabled?`<label class="field">주민등록번호<input name="rrn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" pattern="[0-9]{6}-[0-9]{7}" required placeholder="000000-0000000" value="${escIntake(d.rrn)}"></label><label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" name="identifierConsent" required ${d.identifierConsent?'checked':''} style="width:auto;flex:none"><span>기존 보험 가입내역 조회 및 보장분석을 위한 주민등록번호 처리에 동의합니다.</span></label>`:`<label class="field">생년월일 (선택)<input name="birthDate" type="date" min="1900-01-01" max="${today}" value="${escIntake(d.birthDate)}"></label>`}<label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" name="consent" required ${d.consent?'checked':''} style="width:auto;flex:none"><span>상담 준비 및 예약을 위해 상담 담당자가 이름, ${d.identifierEnabled?'보험 가입내역 조회용 주민등록번호':'선택 입력한 생년월일'}, 설문 답변 및 예약 시 연락처와 희망 일시를 수집·이용하는 데 동의합니다. 상담 처리 목적으로 사용하며 목적이 달성되면 파기합니다. 동의하지 않을 권리가 있으며, 동의하지 않으면 이 양식으로 접수할 수 없습니다.</span></label><button class="primary" type="submit">다음</button></form>${back}`;
  }else if(d.phase==='survey'){
   const [key,title,opts,multi]=intakeQuestions[d.index];const values=Array.isArray(d.answers[key])?d.answers[key]:[d.answers[key]];
   const options=opts.map(v=>`<label class="choice"><input type="${multi?'checkbox':'radio'}" name="answer" value="${escIntake(v)}" ${values.includes(v)?'checked':''}><span>${escIntake(v)}</span></label>`).join('');
@@ -60,6 +72,7 @@ function showIntake(){
  introScreen.innerHTML='<article class="intro-card">'+content+'</article>';
  introScreen.querySelector('h1')?.focus({preventScroll:true});
 }
+introScreen.addEventListener('input',e=>{if(e.target.name==='rrn'){const n=e.target.value.replace(/[^0-9]/g,'').slice(0,13);e.target.value=n.length>6?n.slice(0,6)+'-'+n.slice(6):n;}});
 introScreen.addEventListener('change',e=>{
  if(!intake||intake.phase!=='survey')return;
  if(e.target.name==='sensitiveConsent'){intake.sensitiveConsent=e.target.checked;const box=introScreen.querySelector('#intakeAnswers');box.hidden=!e.target.checked;if(!e.target.checked){delete intake.answers.surveyHistory;box.querySelectorAll('input').forEach(el=>el.checked=false);}return;}
@@ -79,7 +92,7 @@ introScreen.addEventListener('click',e=>{
 introScreen.addEventListener('submit',async e=>{
  if(!intake)return;const f=e.target;if(!['intakeIdentity','intakeSurvey','intakeFinish'].includes(f.id))return;
  e.preventDefault();const d=intake,v=new FormData(f);
- if(f.id==='intakeIdentity'){d.name=String(v.get('name')||'').trim();if(!d.name)return;d.birthDate=String(v.get('birthDate')||'');d.consent=v.get('consent')==='on';if(!d.consent)return;d.phase='survey';d.index=0;showIntake();return;}
+ if(f.id==='intakeIdentity'){d.name=String(v.get('name')||'').trim();if(!d.name)return;d.birthDate=String(v.get('birthDate')||'');d.rrn=d.identifierEnabled?String(v.get('rrn')||''):'';d.identifierConsent=d.identifierEnabled&&v.get('identifierConsent')==='on';if(d.identifierEnabled&&(!/^\d{6}-\d{7}$/.test(d.rrn)||!d.identifierConsent))return;d.consent=v.get('consent')==='on';if(!d.consent)return;d.phase='survey';d.index=0;showIntake();return;}
  if(f.id==='intakeSurvey'){
   const [key,,opts,multi]=intakeQuestions[d.index];const a=v.getAll('answer').filter(x=>opts.includes(x));
   if(key==='surveyHistory'&&!d.sensitiveConsent){delete d.answers[key];}
@@ -92,9 +105,9 @@ introScreen.addEventListener('submit',async e=>{
  d.phone=String(v.get('phone')||'');d.date=String(v.get('date')||'');d.slot=String(v.get('slot')||'');
  button.disabled=true;status.textContent='접수 중…';
  try{
-  const response=await fetch('/api/callback-reservations',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({id:d.id,name:d.name,birthDate:d.birthDate,kind:d.kind,phone:d.phone,date:d.date,slot:d.slot,consent:d.consent,sensitiveConsent:d.sensitiveConsent,survey:d.answers})});
+  const response=await fetch('/api/callback-reservations',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({id:d.id,name:d.name,birthDate:d.birthDate,...(d.identifierEnabled?{rrn:d.rrn,identifierConsent:d.identifierConsent}:{}),kind:d.kind,phone:d.phone,date:d.date,slot:d.slot,consent:d.consent,sensitiveConsent:d.sensitiveConsent,survey:d.answers})});
   const result=await response.json();if(!response.ok||result.ok!==true||result.id!==d.id)throw Error(result.error||'접수를 확인하지 못했습니다.');
-  if(intake===d){d.phase='done';showIntake();}
+  if(intake===d){d.rrn='';d.phase='done';showIntake();refreshApplicationCount();}
  }catch(error){if(intake===d){status.textContent=error.message||'연결을 확인하고 다시 시도해 주세요.';button.disabled=false;}}
 });
 function showIntro(){
