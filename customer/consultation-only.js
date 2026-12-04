@@ -14,7 +14,7 @@ const introPages={
  avoidTrouble:{title:'어떻게 해야 이런 일을 안 당할까요?',body:'',photo:true,next:'oldNewPolicy'},
  oldNewPolicy:{title:'옛날 보험과 지금 보험의 차이',body:'과거 일부 보험에는 보험금 지급 조건이 모호하거나 해석에 따라 보험금을 받기 어려운 약관 문구가 있었습니다.\n\n금융감독원은 소비자에게 불리하거나 이해하기 어려운 약관을 지속적으로 개선해 왔습니다.\n\n하지만 오래전에 가입한 보험에는 개선 전 약관이 남아 있을 수 있습니다. 가입 시기와 상품에 따라 적용 기준이 다르므로, 내 보험의 실제 보장 조건을 확인하는 것이 중요합니다.\n\n오래된 보험이라고 모두 나쁜 것은 아닙니다.\n\n고객님의 보험은 안전한지 직접 확인하실 수 있도록 도와드립니다.',options:[['noPurchase','AI 상담사와 계속 상담하기'],['connectAdvisor','CJ 상담사 연결하기']]},
  noPurchase:{title:'보험 가입을 꼭 해야 하나요?',body:'아니요. 기본적으로 상담을 진행합니다. 보험 가입 여부는 고객님께서 결정하시면 됩니다.',next:'selfDesign'},
- selfDesign:{title:'보험을 눈으로 직접 보게 되신다면',body:'고객님께서 직접 보험을 설계할 수 있게 됩니다.',options:[['proposalLearning','AI 상담사와 계속 상담하기'],['connectAdvisor','CJ 상담사 연결하기']]},
+ selfDesign:{title:'고객님께 이득이라고 판단되신다면',body:'상담신청을 해주세요.',options:[['proposalLearning','AI 상담사와 계속 상담하기'],['connectAdvisor','CJ 상담사 연결하기']]},
  proposalLearning:{title:'제안서를 미리 받을 수 있나요?',body:'아니요. 이제는 설계를 의뢰할 때마다 다른 사람의 판단에만 의존하지 않으셔도 됩니다.\n\n잘된 설계와 부족한 설계를 고객님께서 한눈에 구분하실 수 있도록 도와드립니다.',next:'visualDesign'},
  visualDesign:{title:'고객님께 이득이라고 판단되신다면',body:'상담신청을 해주세요.',next:'trustedDesign'},
  trustedDesign:{title:'아직도 가족이나 지인이라는 이유만으로 보험을 선택하시나요?',body:'가까운 사람의 추천이라도 큰돈이 들어가는 보험인 만큼, 고객님께 필요한 보장인지 직접 확인해 보세요.',next:'lastingDesign'},
