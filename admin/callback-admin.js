@@ -8,32 +8,34 @@
  const SESSION_KEY='bubble-insurance.callback-admin.device.v1';
  const valid=s=>typeof s==='string'&&/^cb_[0-9a-f]{64}$/.test(s);
  function readSession(){try{const s=localStorage.getItem(SESSION_KEY);return valid(s)?s:null;}catch{return null;}}
- function reset(forget=true){counterPanel.hidden=true;latestCount=null;generation++;session=null;previous=null;clearTimeout(timer);if(forget)try{localStorage.removeItem(SESSION_KEY);}catch{}body.replaceChildren();count.textContent='전용 주소 필요';count.classList.remove('callback-active');refresh.hidden=true;logout.hidden=true;notify.hidden=true;}
+ function reset(forget=true){counterAuthorized=false;syncCounterControls();counterStatus.textContent='숫자를 수정하려면 관리자 연결이 필요합니다.';generation++;session=null;previous=null;clearTimeout(timer);if(forget)try{localStorage.removeItem(SESSION_KEY);}catch{}body.replaceChildren();count.textContent='전용 주소 필요';count.classList.remove('callback-active');refresh.hidden=true;logout.hidden=true;notify.hidden=true;}
  function restore(){
   const hash=new URLSearchParams(location.hash.slice(1)),incoming=hash.get('access');
   if(valid(incoming)){
    session={access:incoming};
    try{localStorage.setItem(SESSION_KEY,incoming);if(readSession()===incoming){hash.delete('access');history.replaceState(null,'',location.pathname+location.search+(hash.size?'#'+hash.toString():''));}}catch{}
   }else{const saved=readSession();if(saved)session={access:saved};}
-  if(!session){reset(false);message('본인 전용 관리자 주소로 열어 주세요.');return;}
-  refresh.hidden=false;logout.hidden=false;notify.hidden=false;message('예약 목록을 확인하고 있습니다.');load();
+  if(!session){reset(false);message('본인 전용 관리자 주소로 열어 주세요.');loadPublicCount();return;}
+  refresh.hidden=false;logout.hidden=false;notify.hidden=false;message('예약 목록을 확인하고 있습니다.');loadPublicCount();load();
  }
  function schedule(){clearTimeout(timer);if(session&&!stopped&&!document.hidden)timer=setTimeout(load,15000);}
  const counterPanel=document.createElement('section');
- counterPanel.hidden=true;counterPanel.style.cssText='padding:12px;margin:12px 0;border:1px solid #654456;border-radius:12px;';
- counterPanel.innerHTML='<strong>누적 상담 신청 건수</strong><h2 id="applicationTotal" style="color:#ffb4d6;margin:8px 0">—</h2><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button type="button" id="applicationPlus" style="margin:0">+1</button><input type="number" id="applicationValue" min="0" max="100000000" step="1" aria-label="누적 신청 건수" style="width:120px"><button type="button" id="applicationSave" style="margin:0">숫자 저장</button></div><p id="applicationStatus" role="status" style="margin:6px 0"></p><small>기존에 실제 접수한 상담을 포함하여 집계합니다.</small>';
+ counterPanel.hidden=false;counterPanel.style.cssText='padding:12px;margin:12px 0;border:1px solid #654456;border-radius:12px;';
+ counterPanel.innerHTML='<strong>누적 상담 신청 건수</strong><h2 id="applicationTotal" style="color:#ffb4d6;margin:8px 0">—</h2><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button type="button" id="applicationPlus" style="margin:0" disabled>+1건</button><input disabled type="number" id="applicationValue" min="0" max="100000000" step="1" aria-label="누적 신청 건수" style="width:120px"><button type="button" id="applicationSave" style="margin:0" disabled>숫자 저장</button></div><p id="applicationStatus" role="status" style="margin:6px 0"></p><small>기존에 실제 접수한 상담을 포함하여 집계합니다.</small>';
  panel.before(counterPanel);
  const totalEl=counterPanel.querySelector('#applicationTotal'),valueEl=counterPanel.querySelector('#applicationValue'),plus=counterPanel.querySelector('#applicationPlus'),save=counterPanel.querySelector('#applicationSave'),counterStatus=counterPanel.querySelector('#applicationStatus');
- let latestCount=null,counterBusy=false;
- function renderCount(d){if(!d||!Number.isInteger(d.manual)||!Number.isInteger(d.online))return;latestCount=d;const total=d.manual+d.online;counterPanel.hidden=false;totalEl.textContent=total.toLocaleString('ko-KR')+'건';if(document.activeElement!==valueEl)valueEl.value=total;}
+ let latestCount=null,counterBusy=false,counterAuthorized=false;
+ function syncCounterControls(){const disabled=!counterAuthorized||!latestCount||counterBusy;plus.disabled=save.disabled=valueEl.disabled=disabled;}
+ async function loadPublicCount(){const g=generation;try{const res=await fetch(BASE+'/functions/v1/insurance-api/api/application-count',{cache:'no-store',signal:AbortSignal.timeout(12000)});const d=await safeJson(res);if(res.ok&&g===generation&&!counterBusy)renderCount(d);}catch{}}
+ function renderCount(d){if(!d||!Number.isInteger(d.manual)||!Number.isInteger(d.online))return;latestCount=d;const total=d.manual+d.online;counterPanel.hidden=false;totalEl.textContent=total.toLocaleString('ko-KR')+'건';if(document.activeElement!==valueEl)valueEl.value=total;syncCounterControls();}
  async function updateCount(payload){
-  if(!session||counterBusy)return;counterBusy=true;plus.disabled=save.disabled=true;counterStatus.textContent='저장 중…';
-  try{const res=await fetch(BASE+'/functions/v1/insurance-api/api/admin/application-count',{method:'POST',headers:{Authorization:'Bearer '+session.access,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});const d=await safeJson(res);if(!res.ok)throw Error(d.error||'저장하지 못했습니다.');renderCount(d);valueEl.value=d.manual+d.online;counterStatus.textContent='저장 완료';}catch(e){counterStatus.textContent=e.message;}finally{counterBusy=false;plus.disabled=save.disabled=false;}
+  if(!session||!counterAuthorized||counterBusy)return;counterBusy=true;syncCounterControls();counterStatus.textContent='저장 중…';
+  try{const res=await fetch(BASE+'/functions/v1/insurance-api/api/admin/application-count',{method:'POST',headers:{Authorization:'Bearer '+session.access,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});const d=await safeJson(res);if([401,403].includes(res.status)){reset();throw Error('관리자 연결을 다시 확인해 주세요.');}if(!res.ok)throw Error(d.error||'저장하지 못했습니다.');renderCount(d);valueEl.value=d.manual+d.online;counterStatus.textContent='저장 완료';}catch(e){counterStatus.textContent=e.message;}finally{counterBusy=false;syncCounterControls();}
  }
  plus.onclick=()=>updateCount({increment:1});
  save.onclick=()=>{const value=Number(valueEl.value);if(!latestCount||valueEl.value===''||!Number.isInteger(value)||value<latestCount.online||value>100000000){counterStatus.textContent='실제 온라인 접수 건수 이상의 숫자를 입력해 주세요.';return;}updateCount({manual:value-latestCount.online});};
  function render(data){
-  if(!counterBusy)renderCount(data.applicationCount);
+  counterAuthorized=true;if(!counterBusy){if(data.applicationCount)renderCount(data.applicationCount);else loadPublicCount();}syncCounterControls();if(counterStatus.textContent==='숫자를 수정하려면 관리자 연결이 필요합니다.')counterStatus.textContent='';
   const n=Number(data.pending);count.textContent='예약 대기 '+n+'건';
   count.classList.toggle('callback-active',n>0);
   body.replaceChildren();
@@ -72,7 +74,7 @@
    if([401,403].includes(res.status)){reset();throw Error('전용 접속 주소를 다시 열어 주세요.');}
    if(!res.ok||!Array.isArray(data.items)||!Number.isInteger(data.pending))throw Error('예약 정보를 불러오지 못했습니다.');
    render(data);
-  }catch(e){message(e.message||'예약 조회 실패');if(session)count.textContent='조회 오류 · 다시 확인';}
+  }catch(e){counterAuthorized=false;syncCounterControls();message(e.message||'예약 조회 실패');if(session)count.textContent='조회 오류 · 다시 확인';}
   finally{busy=false;refresh.disabled=false;schedule();}
  }
  refresh.onclick=load;
