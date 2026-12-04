@@ -1,7 +1,7 @@
 const introEscape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const introSettings={phone:'010-8987-2402',photoUrl:'https://sateconomy.co.kr/news/data/20230703/p1065585622499802_432_thum.jpg',photoCaption:'2023년 7월 3일, 보험금 지급 관련 집회. 보험사명 모자이크 처리. 사진: 토요경제 김자혜 기자.'};
 const introPages={
- greeting:{title:'안녕하세요.',body:'CJ온스타일 AI 상담사입니다.\n고객님, 바쁘실 테니 짧게 안내드리겠습니다.',avatar:true,next:'protest'},
+ greeting:{title:'안녕하세요.',body:'CJ온스타일 AI 상담사입니다.\n고객님, 바쁘실 테니 짧게 안내드리겠습니다.\n\n고객님, 제가 전화드린 이유는 보험을 가입하게 하기 위함이 아닙니다.\n\n다음 그림을 잘 보세요.',avatar:true,next:'protest'},
  permission:{title:'지난번 안내를 기억하시나요?',body:'얼마 전 CJ에서 보험 혜택 안내를 위해 전화드린 것 기억나시나요?',options:[['benefit','네, 기억나요'],['benefit','잘 기억나지 않아요']]},
  benefit:{title:'고객님께 도움이 되는 상담을 위해',body:'오늘 바로 보험 가입을 결정해 달라는 말씀을 드리려는 것은 아닙니다.\n고객님께 도움이 되는 컨설팅을 안내드리겠습니다.',next:'protest'},
  broadcast:{title:'흥국화재 10억 통장 방송을\n보고 신청하셨군요.',body:'이 상품에 관심을 가지신 이유가 있으실까요?',options:[['broadcastReason','보장 내용이 궁금해요'],['broadcastReason','보험료가 궁금해요'],['broadcastReason','기존 보험과 비교하고 싶어요'],['broadcastReason','설명을 듣고 싶어요']]},
