@@ -16,18 +16,12 @@ const introPages={
  proposalLearning:{title:'제안서를 미리 받을 수 있나요?',body:'아니요. 이제는 설계를 의뢰할 때마다 다른 사람의 판단에만 의존하지 않으셔도 됩니다.\n\n잘된 설계와 부족한 설계를 고객님께서 한눈에 구분하실 수 있도록 도와드립니다.',next:'visualDesign'},
  visualDesign:{title:'보험을 눈으로 확인한다는 건',body:'보험을 직접 설계할 수 있다는 것.',next:'trustedDesign'},
  trustedDesign:{title:'아직도 가족이나 지인이라는 이유만으로 보험을 선택하시나요?',body:'가까운 사람의 추천이라도 큰돈이 들어가는 보험인 만큼, 고객님께 필요한 보장인지 직접 확인해 보세요.',next:'lastingDesign'},
- lastingDesign:{title:'어떤 설계사가 찾아와도 쉽게 흔들리지 않을 만큼 탄탄한 보험을 구경하고 싶으신가요?',body:'고객님께 필요한 보장과 보험료를 직접 비교하고 판단해 보세요.',options:[['checklist','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기']]},
- checklist:{title:'이제 네 가지를 확인해 보세요.',body:'',checklist:true,next:'join',nextLabel:'내 보험 확인하기'},
- cancerBasic:{title:'기존 암진단비',body:'최초 진단 때 한 번 지급하는 암진단비는, 이후 치료가 이어져도 같은 담보에서 다시 지급되지 않습니다.',next:'cancerRepeat'},
- cancerRepeat:{title:'여러 번 받는 암진단비',body:'재발·전이 등 약관에서 정한 조건에 따라 다시 받을 수 있는 암진단비도 있습니다.\n지급 간격과 횟수를 함께 확인합니다.',next:'cancerTreatment'},
- cancerTreatment:{title:'통합 암치료비',body:'수술·방사선·약물치료 등 치료별 보장을 함께 확인합니다.\n대상 치료와 지급 횟수는 상품마다 다릅니다.',next:'vascularScope'},
- vascularScope:{title:'뇌·심장, 보장 범위를 넓게',body:'뇌출혈보다 뇌혈관질환, 급성심근경색보다 허혈성심장질환 보장이 더 넓습니다.\n순환계질환 담보도 살펴보되, 실제 포함되는 질환을 확인합니다.',next:'circulatoryTreatment'},
- circulatoryTreatment:{title:'순환계 통합치료비',body:'수술·중환자실·혈전용해·혈전제거 등 치료 과정의 보장을 확인합니다.\n담보마다 대상 질환과 지급 조건은 다릅니다.',next:'join'},
+ lastingDesign:{title:'어떤 설계사가 찾아와도 쉽게 흔들리지 않을 만큼 탄탄한 보험을 구경하고 싶으신가요?',body:'고객님께 필요한 보장과 보험료를 직접 비교하고 판단해 보세요.',options:[['directCall','바로 전화'],['callbackRequest','전화 예약하기']]},
  callbackRequest:{title:'전화 예약하기',body:'편하신 날짜와 시간대를 선택해 주세요. 접수 후 담당자가 연락드립니다.',callbackRequest:true},
  meeting:{title:'편하신 날짜로\n약속을 잡아볼까요?',body:'아래 전화 버튼을 눌러 이번 주 또는 다음 주 중 편한 요일과 시간을 말씀해 주세요.',meeting:true}
 };
 let introKey='greeting',introHistory=[];
-try{const saved=JSON.parse(sessionStorage.getItem('consultMeetingIntroNextV2')||'null');if(saved?.key==='judgment')saved.key='decision';if(saved&&introPages[saved.key]){introKey=saved.key;introHistory=(saved.history||[]).filter(k=>introPages[k]);}}catch{}
+try{const saved=JSON.parse(sessionStorage.getItem('consultMeetingIntroNextV2')||'null');if(saved?.key==='judgment')saved.key='decision';if(saved&&["checklist","cancerBasic","cancerRepeat","cancerTreatment","vascularScope","circulatoryTreatment"].includes(saved.key))saved.key='lastingDesign';if(saved&&introPages[saved.key]){introKey=saved.key;introHistory=(saved.history||[]).filter(k=>introPages[k]);}}catch{}
 const introScreen=document.createElement('section');introScreen.id='introScreen';introScreen.className='intro-screen';introScreen.setAttribute('aria-label','CJ온스타일 AI 상담사 소개');$('#welcome').before(introScreen);
 const originalStartConsultation=startConsultation;
 startConsultation=function(){introScreen.hidden=true;originalStartConsultation();};
@@ -56,9 +50,8 @@ function showIntro(){
  $('#welcome').hidden=true;$('#consultMain').hidden=true;$('#designScreen').hidden=true;introScreen.hidden=false;
  const p=introPages[introKey];
  const photo=p.photo?`<figure><img src="protest-redacted.png?v=7c76ce81" alt="보험사 이름을 모자이크한 보험금 지급 관련 집회"></figure>`:'';
- const checklist=p.checklist?`<ul class="intro-checklist">${[['비갱신형인가요?','보험료를 내는 기간도 함께 확인하세요.'],['암 진단비에만 치중되어 있나요?','치료비 보장도 함께 확인하세요.'],['암 진단비는 100세 만기인가요?','현재 보장과 만기를 확인하세요.'],['치료비가 통합 치료비로 준비되어 있나요?','포함된 치료와 보장 기간을 확인하세요.']].map(([title,body])=>`<li><span aria-hidden="true">☐</span><div><strong>${esc(title)}</strong><p>${esc(body)}</p></div></li>`).join('')}</ul><p class="intro-checklist-prompt">내 보험은 어떻게 되어 있을까요?</p>`:'';
  const buttons=(p.options||[]).map(([target,label],i)=>target==="directCall"?`<a class="secondary" href="tel:${introSettings.phone}">${esc(label)}</a>`:`<button type="button" class="${i===0?'primary':'secondary'}" data-intro="${target}">${esc(label)}</button>`).join('');
- introScreen.innerHTML=`<article class="intro-card">${p.avatar?'<div class="intro-ai-symbol" role="img" aria-label="AI 상담사"><span class="intro-ai-orbit" aria-hidden="true"></span><span class="intro-ai-core" aria-hidden="true">AI</span><span class="intro-ai-spark" aria-hidden="true"></span></div>':''}<h1 tabindex="-1">${esc(p.title)}</h1>${photo}${p.body?`<p>${esc(p.body)}</p>`:''}${checklist}${p.umbrella?'<svg class="intro-umbrella" viewBox="0 220 1024 1160" role="img" aria-label="내 보험 점검 우산"><image href="umbrella-check.png?v=48fbd23a" width="1024" height="1536"/></svg>':''}<div class="intro-actions">${buttons}${p.next?`<button type="button" class="primary" data-intro="${p.next}">${esc(p.nextLabel||'다음')}</button>`:''}${p.meeting?`<a class="primary" href="tel:${introSettings.phone}">CJ 전문 상담사에게 전화하기</a>`:''}${p.callbackRequest?callbackFormHtml():''}${introHistory.length?'<button type="button" class="intro-back" data-intro="back">이전</button>':''}</div></article>`;
+ introScreen.innerHTML=`<article class="intro-card">${p.avatar?'<div class="intro-ai-symbol" role="img" aria-label="AI 상담사"><span class="intro-ai-orbit" aria-hidden="true"></span><span class="intro-ai-core" aria-hidden="true">AI</span><span class="intro-ai-spark" aria-hidden="true"></span></div>':''}<h1 tabindex="-1">${esc(p.title)}</h1>${photo}${p.body?`<p>${esc(p.body)}</p>`:''}${p.umbrella?'<svg class="intro-umbrella" viewBox="0 220 1024 1160" role="img" aria-label="내 보험 점검 우산"><image href="umbrella-check.png?v=48fbd23a" width="1024" height="1536"/></svg>':''}<div class="intro-actions">${buttons}${p.next?`<button type="button" class="primary" data-intro="${p.next}">${esc(p.nextLabel||'다음')}</button>`:''}${p.meeting?`<a class="primary" href="tel:${introSettings.phone}">CJ 전문 상담사에게 전화하기</a>`:''}${p.callbackRequest?callbackFormHtml():''}${introHistory.length?'<button type="button" class="intro-back" data-intro="back">이전</button>':''}</div></article>`;
  try{sessionStorage.setItem('consultMeetingIntroNextV2',JSON.stringify({key:introKey,history:introHistory}));}catch{}
 }
 introScreen.addEventListener('click',e=>{
