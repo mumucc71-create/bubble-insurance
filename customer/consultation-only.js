@@ -8,54 +8,106 @@ const introPages={
  broadcastReason:{title:'그렇군요, 고객님.',body:'기존에 가입 중인 보험도 있으실 테고, 방송에서 보신 상품이 고객님께 맞는지 판단하기 어려우실 수 있잖아요.\n고객님 눈으로 직접 보시고 판단하실 수 있도록 도와드리겠습니다.',next:'protest'},
  protest:{title:'이런 모습을 보신 적 있으세요?',body:'보험료를 내고도 보험금 지급 문제로 보험사 앞에서 시위하는 모습을 뉴스에서 보신 적 있으세요?',photo:true,next:'purpose'},
  purpose:{title:'보험을 눈으로 볼 수 있게 해드립니다',body:'CJ 전문 상담사는 고객님께서 이런 어려움을 겪지 않도록, 컨설팅을 통해 보험을 눈으로 보고 판단하실 수 있게 도와드리는 일을 하고 있습니다.',next:'decision'},
- decision:{title:'어떻게 상담을\n이어가시겠어요?',body:'',options:[['avoidTrouble','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기']],proposal:true},
- proposal:{title:'제안서만 먼저 받고 싶으시군요.',body:'고객님의 상황을 모르는 상태에서는 맞춤 설계를 해드리기 어렵습니다.\n직접 뵙고 설명을 들으시면서, 필요한 보장을 고객님이 이해하고 선택하실 수 있도록 도와드리겠습니다.\n계약 여부는 설명을 들으신 뒤 결정하시면 됩니다.',options:[['avoidTrouble','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기']]},
+ decision:{title:'어떻게 상담을\n이어가시겠어요?',body:'',options:[['avoidTrouble','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기'],['meetingRequest','만나기로 약속하기']],proposal:true},
+ proposal:{title:'제안서만 먼저 받고 싶으시군요.',body:'고객님의 상황을 모르는 상태에서는 맞춤 설계를 해드리기 어렵습니다.\n직접 뵙고 설명을 들으시면서, 필요한 보장을 고객님이 이해하고 선택하실 수 있도록 도와드리겠습니다.\n계약 여부는 설명을 들으신 뒤 결정하시면 됩니다.',options:[['avoidTrouble','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기'],['meetingRequest','만나기로 약속하기']]},
  avoidTrouble:{title:'어떻게 해야 이런 일을 안 당할까요?',body:'',photo:true,next:'oldNewPolicy'},
- oldNewPolicy:{title:'옛날 보험과 지금 보험의 차이',body:'과거 일부 보험에는 보험금 지급 조건이 모호하거나 해석에 따라 보험금을 받기 어려운 약관 문구가 있었습니다.\n\n금융감독원은 소비자에게 불리하거나 이해하기 어려운 약관을 지속적으로 개선해 왔습니다.\n\n하지만 오래전에 가입한 보험에는 개선 전 약관이 남아 있을 수 있습니다. 가입 시기와 상품에 따라 적용 기준이 다르므로, 내 보험의 실제 보장 조건을 확인하는 것이 중요합니다.\n\n오래된 보험이라고 모두 나쁜 것은 아닙니다.\n\n고객님의 보험은 안전한지 직접 확인하실 수 있도록 도와드립니다.',options:[['noPurchase','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기']]},
+ oldNewPolicy:{title:'옛날 보험과 지금 보험의 차이',body:'과거 일부 보험에는 보험금 지급 조건이 모호하거나 해석에 따라 보험금을 받기 어려운 약관 문구가 있었습니다.\n\n금융감독원은 소비자에게 불리하거나 이해하기 어려운 약관을 지속적으로 개선해 왔습니다.\n\n하지만 오래전에 가입한 보험에는 개선 전 약관이 남아 있을 수 있습니다. 가입 시기와 상품에 따라 적용 기준이 다르므로, 내 보험의 실제 보장 조건을 확인하는 것이 중요합니다.\n\n오래된 보험이라고 모두 나쁜 것은 아닙니다.\n\n고객님의 보험은 안전한지 직접 확인하실 수 있도록 도와드립니다.',options:[['noPurchase','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기'],['meetingRequest','만나기로 약속하기']]},
  noPurchase:{title:'보험 가입을 꼭 해야 하나요?',body:'아니요. 기본적으로 상담을 진행합니다. 보험 가입 여부는 고객님께서 결정하시면 됩니다.',next:'selfDesign'},
- selfDesign:{title:'보험을 눈으로 직접 보게 되신다면',body:'고객님께서 직접 보험을 설계할 수 있게 됩니다.',options:[['proposalLearning','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기']]},
+ selfDesign:{title:'보험을 눈으로 직접 보게 되신다면',body:'고객님께서 직접 보험을 설계할 수 있게 됩니다.',options:[['proposalLearning','AI 상담사와 계속 상담하기'],['directCall','바로 전화'],['callbackRequest','전화 예약하기'],['meetingRequest','만나기로 약속하기']]},
  proposalLearning:{title:'제안서를 미리 받을 수 있나요?',body:'아니요. 이제는 설계를 의뢰할 때마다 다른 사람의 판단에만 의존하지 않으셔도 됩니다.\n\n잘된 설계와 부족한 설계를 고객님께서 한눈에 구분하실 수 있도록 도와드립니다.',next:'visualDesign'},
  visualDesign:{title:'보험을 눈으로 확인한다는 건',body:'보험을 직접 설계할 수 있다는 것.',next:'trustedDesign'},
  trustedDesign:{title:'아직도 가족이나 지인이라는 이유만으로 보험을 선택하시나요?',body:'가까운 사람의 추천이라도 큰돈이 들어가는 보험인 만큼, 고객님께 필요한 보장인지 직접 확인해 보세요.',next:'lastingDesign'},
- lastingDesign:{title:'어떤 설계사가 찾아와도 쉽게 흔들리지 않을 만큼 탄탄한 보험을 구경하고 싶으신가요?',body:'고객님께 필요한 보장과 보험료를 직접 비교하고 판단해 보세요.',options:[['directCall','바로 전화'],['callbackRequest','전화 예약하기']]},
+ lastingDesign:{title:'어떤 설계사가 찾아와도 쉽게 흔들리지 않을 만큼 탄탄한 보험을 구경하고 싶으신가요?',body:'고객님께 필요한 보장과 보험료를 직접 비교하고 판단해 보세요.',options:[['directCall','바로 전화'],['callbackRequest','전화 예약하기'],['meetingRequest','만나기로 약속하기']]},
  callbackRequest:{title:'전화 예약하기',body:'편하신 날짜와 시간대를 선택해 주세요. 접수 후 담당자가 연락드립니다.',callbackRequest:true},
  meeting:{title:'편하신 날짜로\n약속을 잡아볼까요?',body:'아래 전화 버튼을 눌러 이번 주 또는 다음 주 중 편한 요일과 시간을 말씀해 주세요.',meeting:true}
 };
 let introKey='greeting',introHistory=[];
-try{const saved=JSON.parse(sessionStorage.getItem('consultMeetingIntroNextV2')||'null');if(saved?.key==='judgment')saved.key='decision';if(saved&&["checklist","cancerBasic","cancerRepeat","cancerTreatment","vascularScope","circulatoryTreatment"].includes(saved.key))saved.key='lastingDesign';if(saved&&introPages[saved.key]){introKey=saved.key;introHistory=(saved.history||[]).filter(k=>introPages[k]);}}catch{}
+try{const saved=JSON.parse(sessionStorage.getItem('consultMeetingIntroNextV2')||'null');if(saved?.key==='judgment')saved.key='decision';if(saved&&['callbackRequest','meeting'].includes(saved.key))saved.key='lastingDesign';if(saved&&["checklist","cancerBasic","cancerRepeat","cancerTreatment","vascularScope","circulatoryTreatment"].includes(saved.key))saved.key='lastingDesign';if(saved&&introPages[saved.key]){introKey=saved.key;introHistory=(saved.history||[]).filter(k=>introPages[k]);}}catch{}
 const introScreen=document.createElement('section');introScreen.id='introScreen';introScreen.className='intro-screen';introScreen.setAttribute('aria-label','CJ온스타일 AI 상담사 소개');document.querySelector('header').after(introScreen);
 
 
-function callbackFormHtml(){
- const now=new Date(Date.now()+9*3600000),today=now.toISOString().slice(0,10),last=new Date(+now+90*86400000).toISOString().slice(0,10);
- const slots=['09:00~11:00','11:00~13:00','13:00~15:00','15:00~17:00','17:00~19:00'];
- return `<form id="callbackForm" style="display:grid;gap:12px;text-align:left;width:100%"><label class="field">이름<input name="name" required maxlength="60" autocomplete="name" placeholder="이름"></label><label class="field">연락처<input name="phone" type="tel" required maxlength="13" autocomplete="tel" placeholder="010-0000-0000"></label><label class="field">희망 날짜<input name="date" type="date" min="${today}" max="${last}" required></label><label class="field">희망 시간대<select name="slot" required><option value="">시간대를 선택해 주세요</option>${slots.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:0.9rem"><input name="consent" type="checkbox" required style="width:auto;flex:none;margin-top:4px"><span>전화 상담 요청을 위해 이름, 연락처, 희망 일시를 담당자에게 제공하는 데 동의합니다. 예약 처리 목적으로 사용됩니다. 동의하지 않으면 예약 요청은 접수되지 않습니다.</span></label><button class="primary" type="submit">전화 예약 접수하기</button><p id="callbackStatus" role="status" aria-live="polite"></p></form>`;
+
+const intakeQuestions=[["surveyTarget","상담 대상 유형을 선택해 주세요.",["개인","사업자","개인 + 사업자"],false],["surveyPeople","가장 걱정되는 대상을 모두 선택해 주세요.",["나 자신","배우자","자녀","부모","회사","직원","가족 전체","특별히 없음"],true],["surveyRisks","개인적으로 가장 걱정되는 위험을 모두 선택해 주세요.",["사망 후 가족 생활비","암","뇌질환","심장질환","치매","간병","실손 부족","수술비","입원비","아프면 생활비 감소","교통사고","상해·골절","특별히 없음"],true],["surveyFamily","가족 책임과 관련해 해당되는 것을 모두 선택해 주세요.",["미성년 자녀가 있음","배우자 생활비가 걱정됨","부모 부양이 있음","자녀 교육비가 걱정됨","내가 사망하면 가족이 걱정됨","내가 아프면 가족 수입이 줄어듦","해당 없음"],true],["surveyCarer","내가 장기간 아프거나 간병이 필요하면 누가 돌봐줄 수 있나요?",["배우자","자녀","부모","형제자매","전문 간병인","간병할 사람 없음","잘 모름"],true],["surveyIncome","아프거나 다쳐서 3~6개월 일을 못 하면 생활비가 줄어드나요?",["크게 줄어든다","조금 줄어든다","영향 거의 없음","잘 모름"],false],["surveyHistory","보험 상담에 참고할 가족력을 모두 선택해 주세요.",["암 가족력","뇌질환 가족력","심장질환 가족력","치매 가족력","당뇨 가족력","정신질환 가족력","특별히 없음","잘 모름"],true],["surveyAccident","사고나 상해 위험과 관련해 해당되는 것을 모두 선택해 주세요.",["운전을 자주 함","장거리 운전","오토바이","위험한 직업","기계·공장","건설·고소작업","직원 사고 우려","골절·상해가 걱정됨","특별히 없음"],true],["surveyExisting","현재 준비되어 있는 보험을 모두 선택해 주세요.",["실손","암보험","뇌·심장","수술비","입원비","운전자","상해","간병·치매","사망보장","보험 없음","잘 모름"],true],["surveyDirection","보험 설계에서 선호하는 방향을 모두 선택해 주세요.",["저렴한 기본형","진단비 중심","통합치료비 중심","수술비 중심","간병","실손 보완","사망보장","운전자","상해·골절","종합 보장형","잘 모름"],true],["budget","월 보험료는 어느 정도가 편하신가요?",["3만원 이하","5만원 이하","10만원 이하","15만원 이하","20만원 이하","30만원 이상","제한 없음","아직 모름"],false]];
+let intake=null;
+const intakeKinds={direct:'바로 전화',callback:'전화 예약하기',meeting:'만나기로 약속하기'};
+const escIntake=introEscape;
+function startIntake(kind){
+ intake={kind,phase:'identity',index:0,name:'',birthDate:'',answers:{},consent:false,sensitiveConsent:false,id:crypto.randomUUID()};
+ showIntake();
 }
+function showIntake(){
+ const d=intake;if(!d)return;
+ const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ const last=new Date(Date.now()+9*3600000+90*86400000).toISOString().slice(0,10);
+ const style='style="display:grid;gap:12px;text-align:left;width:100%"';
+ const back='<button type="button" class="intro-back" data-intake-back>이전</button>';
+ let content='';
+ if(d.phase==='identity'){
+  content=`<h1>상담 전 고객 정보</h1><form id="intakeIdentity" ${style}><label class="field">이름<input name="name" required maxlength="60" autocomplete="name" value="${escIntake(d.name)}"></label><label class="field">생년월일 (선택)<input name="birthDate" type="date" min="1900-01-01" max="${today}" value="${escIntake(d.birthDate)}"></label><label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" name="consent" required ${d.consent?'checked':''} style="width:auto;flex:none"><span>상담 준비 및 예약을 위해 상담 담당자가 이름, 선택 입력한 생년월일, 설문 답변 및 예약 시 연락처와 희망 일시를 수집·이용하는 데 동의합니다. 상담 처리 목적으로 사용하며 목적이 달성되면 파기합니다. 동의하지 않을 권리가 있으며, 동의하지 않으면 이 양식으로 접수할 수 없습니다.</span></label><button class="primary" type="submit">다음</button></form>${back}`;
+ }else if(d.phase==='survey'){
+  const [key,title,opts,multi]=intakeQuestions[d.index];const values=Array.isArray(d.answers[key])?d.answers[key]:[d.answers[key]];
+  const options=opts.map(v=>`<label class="choice"><input type="${multi?'checkbox':'radio'}" name="answer" value="${escIntake(v)}" ${values.includes(v)?'checked':''}><span>${escIntake(v)}</span></label>`).join('');
+  const sensitive=key==='surveyHistory';
+  const consent=sensitive?`<label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" name="sensitiveConsent" ${d.sensitiveConsent?'checked':''} style="width:auto;flex:none"><span>가족력에 관한 건강정보를 보험 상담 준비를 위해 별도로 수집·이용하는 데 동의합니다. 동의하지 않아도 이 문항을 건너뛸 수 있습니다. 상담 목적이 달성되면 파기합니다.</span></label>`:'';
+  content=`<h1>보험 분석 상담</h1><p>${d.index+1} / ${intakeQuestions.length}</p><div class="track"><div style="width:${(d.index+1)/intakeQuestions.length*100}%;height:100%;background:#ff91c4"></div></div><form id="intakeSurvey" ${style}><p style="font-weight:bold">${escIntake(title)}${multi?' (복수 선택)':''}</p>${consent}<div class="choices" id="intakeAnswers" ${sensitive&&!d.sensitiveConsent?'hidden':''}>${options}</div><p id="intakeError" role="alert"></p><button class="primary" type="submit">${d.index===intakeQuestions.length-1?'상담 요청 확인':'다음'}</button></form>${back}`;
+ }else if(d.phase==='finish'){
+  const slots=['09:00~11:00','11:00~13:00','13:00~15:00','15:00~17:00','17:00~19:00'];
+  const booking=d.kind==='direct'?'':`<label class="field">연락처<input name="phone" type="tel" required maxlength="13" autocomplete="tel" value="${escIntake(d.phone||'')}" placeholder="010-0000-0000"></label><label class="field">희망 날짜<input name="date" type="date" min="${today}" max="${last}" required value="${escIntake(d.date||'')}"></label><label class="field">희망 시간대<select name="slot" required><option value="">시간대를 선택해 주세요</option>${slots.map(s=>`<option value="${s}" ${d.slot===s?'selected':''}>${s}</option>`).join('')}</select></label>`;
+  content=`<h1>${intakeKinds[d.kind]}</h1><p>설문 작성을 완료했습니다. ${d.kind==='direct'?'상담 요청을 접수한 후 전화할 수 있습니다.':'편하신 날짜와 시간대를 선택해 주세요.'}</p><form id="intakeFinish" ${style}>${booking}<button class="primary" type="submit">${d.kind==='direct'?'설문 제출하기':'상담 예약 접수하기'}</button><p id="intakeError" role="status"></p></form>${back}`;
+ }else{
+  content=`<h1>${d.kind==='direct'?'설문 제출 완료':'상담 예약 요청 접수 완료'}</h1><p>${d.kind==='direct'?'아래 버튼을 누르면 담당자에게 전화할 수 있습니다.':'담당자가 연락드릴 예정입니다. 상담 일시는 담당자와 확인해 주세요.'}</p>${d.kind==='direct'?'<div class="intro-actions"><a class="primary" href="tel:'+introSettings.phone+'">바로 전화</a></div>':''}<button class="intro-back" type="button" data-intake-close>상담 안내로 돌아가기</button>`;
+ }
+ introScreen.innerHTML='<article class="intro-card">'+content+'</article>';
+ introScreen.querySelector('h1')?.focus({preventScroll:true});
+}
+introScreen.addEventListener('change',e=>{
+ if(!intake||intake.phase!=='survey')return;
+ if(e.target.name==='sensitiveConsent'){intake.sensitiveConsent=e.target.checked;const box=introScreen.querySelector('#intakeAnswers');box.hidden=!e.target.checked;if(!e.target.checked){delete intake.answers.surveyHistory;box.querySelectorAll('input').forEach(el=>el.checked=false);}return;}
+ if(e.target.name!=='answer'||e.target.type!=='checkbox'||!e.target.checked)return;
+ const exclusive=new Set(['특별히 없음','해당 없음','잘 모름','보험 없음','간병할 사람 없음']);
+ introScreen.querySelectorAll('input[name="answer"]').forEach(el=>{if(el!==e.target&&(exclusive.has(el.value)||exclusive.has(e.target.value)))el.checked=false;});
+});
+introScreen.addEventListener('click',e=>{
+ if(!intake)return;
+ if(e.target.closest('[data-intake-close]')){intake=null;showIntro();return;}
+ if(!e.target.closest('[data-intake-back]'))return;
+ if(intake.phase==='identity'){intake=null;showIntro();return;}
+ if(intake.phase==='finish'){intake.phase='survey';intake.index=intakeQuestions.length-1;}
+ else if(intake.phase==='survey'){if(intake.index>0)intake.index--;else intake.phase='identity';}
+ showIntake();
+});
 introScreen.addEventListener('submit',async e=>{
- if(e.target.id!=='callbackForm')return;
- e.preventDefault();const f=e.target,button=f.querySelector('button[type="submit"]'),status=f.querySelector('#callbackStatus');
- if(button.disabled)return;
- const v=new FormData(f);const signature=JSON.stringify([v.get('name'),v.get('phone'),v.get('date'),v.get('slot')]);
- if(f.dataset.signature!==signature){f.dataset.signature=signature;f.dataset.requestId=crypto.randomUUID();}
- const id=f.dataset.requestId;
- button.disabled=true;status.textContent='예약 접수 중…';
+ if(!intake)return;const f=e.target;if(!['intakeIdentity','intakeSurvey','intakeFinish'].includes(f.id))return;
+ e.preventDefault();const d=intake,v=new FormData(f);
+ if(f.id==='intakeIdentity'){d.name=String(v.get('name')||'').trim();if(!d.name)return;d.birthDate=String(v.get('birthDate')||'');d.consent=v.get('consent')==='on';if(!d.consent)return;d.phase='survey';d.index=0;showIntake();return;}
+ if(f.id==='intakeSurvey'){
+  const [key,,opts,multi]=intakeQuestions[d.index];const a=v.getAll('answer').filter(x=>opts.includes(x));
+  if(key==='surveyHistory'&&!d.sensitiveConsent){delete d.answers[key];}
+  else if(!a.length){f.querySelector('#intakeError').textContent='답변을 선택해 주세요.';return;}
+  else d.answers[key]=multi?a:a[0];
+  if(d.index<intakeQuestions.length-1)d.index++;else d.phase='finish';
+  showIntake();return;
+ }
+ const button=f.querySelector('button[type="submit"]'),status=f.querySelector('#intakeError');if(button.disabled)return;
+ d.phone=String(v.get('phone')||'');d.date=String(v.get('date')||'');d.slot=String(v.get('slot')||'');
+ button.disabled=true;status.textContent='접수 중…';
  try{
-  const response=await fetch('/api/callback-reservations',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({id,name:v.get('name'),phone:v.get('phone'),date:v.get('date'),slot:v.get('slot'),consent:v.get('consent')==='on'})});
-  const result=await response.json();
-  if(!response.ok||result.ok!==true||result.id!==id)throw Error(result.error||'예약 접수를 확인하지 못했습니다.');
-  f.replaceChildren();const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='전화 예약 요청이 접수되었습니다. 담당자가 연락드릴 예정입니다.';f.append(msg);
- }catch(error){status.textContent=error.message||'연결을 확인하고 다시 시도해 주세요.';button.disabled=false;}
+  const response=await fetch('/api/callback-reservations',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({id:d.id,name:d.name,birthDate:d.birthDate,kind:d.kind,phone:d.phone,date:d.date,slot:d.slot,consent:d.consent,sensitiveConsent:d.sensitiveConsent,survey:d.answers})});
+  const result=await response.json();if(!response.ok||result.ok!==true||result.id!==d.id)throw Error(result.error||'접수를 확인하지 못했습니다.');
+  if(intake===d){d.phase='done';showIntake();}
+ }catch(error){if(intake===d){status.textContent=error.message||'연결을 확인하고 다시 시도해 주세요.';button.disabled=false;}}
 });
 function showIntro(){
  introScreen.hidden=false;
  const p=introPages[introKey];
  const photo=p.photo?`<figure><img src="protest-redacted.png?v=7c76ce81" alt="보험사 이름을 모자이크한 보험금 지급 관련 집회"></figure>`:'';
- const buttons=(p.options||[]).map(([target,label],i)=>target==="directCall"?`<a class="secondary" href="tel:${introSettings.phone}">${introEscape(label)}</a>`:`<button type="button" class="${i===0?'primary':'secondary'}" data-intro="${target}">${introEscape(label)}</button>`).join('');
- introScreen.innerHTML=`<article class="intro-card">${p.avatar?'<div class="intro-ai-symbol" role="img" aria-label="AI 상담사"><span class="intro-ai-orbit" aria-hidden="true"></span><span class="intro-ai-core" aria-hidden="true">AI</span><span class="intro-ai-spark" aria-hidden="true"></span></div>':''}<h1 tabindex="-1">${introEscape(p.title)}</h1>${photo}${p.body?`<p>${introEscape(p.body)}</p>`:''}${p.umbrella?'<svg class="intro-umbrella" viewBox="0 220 1024 1160" role="img" aria-label="내 보험 점검 우산"><image href="umbrella-check.png?v=48fbd23a" width="1024" height="1536"/></svg>':''}<div class="intro-actions">${buttons}${p.next?`<button type="button" class="primary" data-intro="${p.next}">${introEscape(p.nextLabel||'다음')}</button>`:''}${p.meeting?`<a class="primary" href="tel:${introSettings.phone}">CJ 전문 상담사에게 전화하기</a>`:''}${p.callbackRequest?callbackFormHtml():''}${introHistory.length?'<button type="button" class="intro-back" data-intro="back">이전</button>':''}</div></article>`;
+ const buttons=(p.options||[]).map(([target,label],i)=>`<button type="button" class="${i===0?'primary':'secondary'}" data-intro="${target}">${introEscape(label)}</button>`).join('');
+ introScreen.innerHTML=`<article class="intro-card">${p.avatar?'<div class="intro-ai-symbol" role="img" aria-label="AI 상담사"><span class="intro-ai-orbit" aria-hidden="true"></span><span class="intro-ai-core" aria-hidden="true">AI</span><span class="intro-ai-spark" aria-hidden="true"></span></div>':''}<h1 tabindex="-1">${introEscape(p.title)}</h1>${photo}${p.body?`<p>${introEscape(p.body)}</p>`:''}${p.umbrella?'<svg class="intro-umbrella" viewBox="0 220 1024 1160" role="img" aria-label="내 보험 점검 우산"><image href="umbrella-check.png?v=48fbd23a" width="1024" height="1536"/></svg>':''}<div class="intro-actions">${buttons}${p.next?`<button type="button" class="primary" data-intro="${p.next}">${introEscape(p.nextLabel||'다음')}</button>`:''}${p.meeting?`<a class="primary" href="tel:${introSettings.phone}">CJ 전문 상담사에게 전화하기</a>`:''}${introHistory.length?'<button type="button" class="intro-back" data-intro="back">이전</button>':''}</div></article>`;
  try{sessionStorage.setItem('consultMeetingIntroNextV2',JSON.stringify({key:introKey,history:introHistory}));}catch{}
 }
 introScreen.addEventListener('click',e=>{
  const action=e.target.closest('[data-intro]')?.dataset.intro;if(!action)return;
+ if(['directCall','callbackRequest','meetingRequest'].includes(action)){startIntake({directCall:'direct',callbackRequest:'callback',meetingRequest:'meeting'}[action]);return;}
 
  if(action==='back'){introKey=introHistory.pop()||'greeting';}
  else if(introPages[action]){introHistory.push(introKey);introKey=action;}else return;
