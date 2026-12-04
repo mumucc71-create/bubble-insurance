@@ -16,7 +16,7 @@ const introPages={
  noPurchase:{title:'보험 가입을 꼭 해야 하나요?',body:'아니요. 기본적으로 상담을 진행합니다. 보험 가입 여부는 고객님께서 결정하시면 됩니다.',next:'selfDesign'},
  selfDesign:{title:'보험을 눈으로 직접 보게 되신다면',body:'고객님께서 직접 보험을 설계할 수 있게 됩니다.',options:[['proposalLearning','AI 상담사와 계속 상담하기'],['connectAdvisor','CJ 상담사 연결하기']]},
  proposalLearning:{title:'제안서를 미리 받을 수 있나요?',body:'아니요. 이제는 설계를 의뢰할 때마다 다른 사람의 판단에만 의존하지 않으셔도 됩니다.\n\n잘된 설계와 부족한 설계를 고객님께서 한눈에 구분하실 수 있도록 도와드립니다.',next:'visualDesign'},
- visualDesign:{title:'보험을 눈으로 확인한다는 건',body:'보험을 직접 설계할 수 있다는 것.',next:'trustedDesign'},
+ visualDesign:{title:'고객님께 이득이라고 판단되신다면',body:'상담신청을 해주세요.',next:'trustedDesign'},
  trustedDesign:{title:'아직도 가족이나 지인이라는 이유만으로 보험을 선택하시나요?',body:'가까운 사람의 추천이라도 큰돈이 들어가는 보험인 만큼, 고객님께 필요한 보장인지 직접 확인해 보세요.',next:'lastingDesign'},
  lastingDesign:{title:'어떤 설계사가 찾아와도 쉽게 흔들리지 않을 만큼 탄탄한 보험을 구경하고 싶으신가요?',body:'고객님께 필요한 보장과 보험료를 직접 비교하고 판단해 보세요.',options:[['connectAdvisor','CJ 상담사 연결하기']]},
  connectAdvisor:{title:'CJ 상담사 연결하기',body:'편하신 상담 방법을 선택해 주세요.',options:[['directCall','직접 전화하기'],['callbackRequest','예약 남기기']]}
