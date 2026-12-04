@@ -26,18 +26,23 @@
   for(const item of data.items){
    const card=document.createElement('article');card.className='callback-item';
    const title=document.createElement('strong');title.textContent=item.customer_name+' · '+({requested:'접수 대기',confirmed:'확정',completed:'완료',cancelled:'취소'}[item.status]||item.status);
-   const when=document.createElement('p');when.textContent='희망 일시: '+item.preferred_date+' '+item.time_slot;
+   const when=document.createElement('p');const kind={direct:'바로 전화',callback:'전화 예약',meeting:'만남 예약'}[item.consultation_kind]||'전화 예약';when.textContent=kind+(item.preferred_date?' · 희망 일시: '+item.preferred_date+' '+item.time_slot:'');
    const created=document.createElement('small');created.textContent='접수: '+new Date(item.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
-   const phone=document.createElement('a');phone.textContent=item.phone;
-   if(/^0[0-9]{8,10}$/.test(item.phone))phone.href='tel:'+item.phone;
-   card.append(title,when,phone,created);body.append(card);
+
+   const phone=document.createElement('a');phone.textContent=item.phone||'';
+   if(/^0[0-9]{8,10}$/.test(item.phone||''))phone.href='tel:'+item.phone;
+   card.append(title,when);if(item.phone)card.append(phone);card.append(created);
+   if(item.birth_date){const birth=document.createElement('p');birth.textContent='생년월일: '+item.birth_date;card.append(birth);}
+   const questionTitles={"surveyTarget":"상담 대상 유형을 선택해 주세요.","surveyPeople":"가장 걱정되는 대상을 모두 선택해 주세요.","surveyRisks":"개인적으로 가장 걱정되는 위험을 모두 선택해 주세요.","surveyFamily":"가족 책임과 관련해 해당되는 것을 모두 선택해 주세요.","surveyCarer":"내가 장기간 아프거나 간병이 필요하면 누가 돌봐줄 수 있나요?","surveyIncome":"아프거나 다쳐서 3~6개월 일을 못 하면 생활비가 줄어드나요?","surveyHistory":"보험 상담에 참고할 가족력을 모두 선택해 주세요.","surveyAccident":"사고나 상해 위험과 관련해 해당되는 것을 모두 선택해 주세요.","surveyExisting":"현재 준비되어 있는 보험을 모두 선택해 주세요.","surveyDirection":"보험 설계에서 선호하는 방향을 모두 선택해 주세요.","budget":"월 보험료는 어느 정도가 편하신가요?"};
+   if(item.survey_answers&&Object.keys(item.survey_answers).length){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='설문 답변 보기';details.append(summary);for(const [k,label] of Object.entries(questionTitles)){const v=item.survey_answers[k];if(!v)continue;const q=document.createElement('p');q.textContent=label;const answer=document.createElement('p');answer.textContent=Array.isArray(v)?v.join(', '):String(v);answer.style.color='#ffb4d6';details.append(q,answer);}card.append(details);}
+   body.append(card);
   }
-  if(!data.items.length){const p=document.createElement('p');p.textContent='접수된 전화 예약이 없습니다.';body.append(p);}
+  if(!data.items.length){const p=document.createElement('p');p.textContent='접수된 상담 요청이 없습니다.';body.append(p);}
   const ids=new Set(data.items.filter(x=>x.status==='requested').map(x=>x.id));
   const fresh=previous===null?0:[...ids].filter(id=>!previous.has(id)).length;
   previous=ids;
   if(fresh){
-   message('새 전화 예약 '+fresh+'건이 접수되었습니다.');
+   message('새 상담 요청 '+fresh+'건이 접수되었습니다.');
 
   }else message((readSession()?'이 기기 연결됨':'전용 주소로 연결됨')+' · 마지막 확인 '+new Date().toLocaleTimeString('ko-KR'));
  }
