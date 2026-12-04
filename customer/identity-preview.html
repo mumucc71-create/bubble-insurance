@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#17121c">
+<title>고객 정보 입력 화면 — 확인용</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="./"><span class="logo ai-logo">AI</span><span class="brand-name">CJ온스타일 AI 상담사</span></a></header>
+<main class="intro-screen"><article class="intro-card">
+<h1>상담 전 고객 정보</h1>
+<p class="hint" role="note">화면 확인용입니다. 실제 고객 정보는 입력하지 마세요. 이 화면은 저장하거나 전송하지 않습니다.</p>
+<div style="display:grid;gap:12px;text-align:left;width:100%">
+<label class="field">이름<input type="text" value="테스트 고객" readonly></label>
+<label class="field">주민등록번호 (선택)<input id="example" type="text" placeholder="000000-0000000" readonly autocomplete="off" aria-describedby="example-note"></label>
+<p id="example-note" class="hint" style="margin:0">가상의 번호로만 입력 형식을 확인할 수 있습니다.</p>
+<button type="button" class="primary" id="sample">테스트 번호 채우기</button>
+<button type="button" class="intro-back" id="clear">지우기</button>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" style="width:auto;flex:none" disabled><span>주민등록번호 처리 동의 (확인용)</span></label>
+<p class="hint">실제 상담 신청은 기존 고객 화면에서 이용해 주세요.</p>
+<a class="intro-back" href="./">기존 고객 화면으로 돌아가기</a>
+</div></article></main>
+<script>
+const example=document.getElementById('example');
+document.getElementById('sample').addEventListener('click',()=>{const digits='0000000000000';example.value=digits.slice(0,6)+'-'+digits.slice(6);});
+document.getElementById('clear').addEventListener('click',()=>{example.value='';});
+</script>
+</body>
+</html>
