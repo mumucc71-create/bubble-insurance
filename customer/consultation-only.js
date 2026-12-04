@@ -1,12 +1,13 @@
 const introEscape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const introSettings={phone:'010-8987-2402',photoUrl:'https://sateconomy.co.kr/news/data/20230703/p1065585622499802_432_thum.jpg',photoCaption:'2023년 7월 3일, 보험금 지급 관련 집회. 보험사명 모자이크 처리. 사진: 토요경제 김자혜 기자.'};
 const introPages={
- greeting:{title:'안녕하세요.',body:'CJ온스타일 AI 상담사입니다.\n고객님, 바쁘실 테니 짧게 안내드리겠습니다.\n\n고객님, 제가 전화드린 이유는 보험을 가입하게 하기 위함이 아닙니다.\n\n다음 그림을 잘 보세요.',avatar:true,next:'protest'},
+ greeting:{title:'안녕하세요.',body:'CJ온스타일 AI 상담사입니다.\n고객님, 바쁘실 테니 짧게 안내드리겠습니다.',avatar:true,next:'phonePurpose'},
+ phonePurpose:{title:'고객님 제가 전화드린 이유는 보험을 가입하게 하기 위함이 아닙니다.',body:'다음 그림을 잘 보세요.',next:'protest'},
  permission:{title:'지난번 안내를 기억하시나요?',body:'얼마 전 CJ에서 보험 혜택 안내를 위해 전화드린 것 기억나시나요?',options:[['benefit','네, 기억나요'],['benefit','잘 기억나지 않아요']]},
  benefit:{title:'고객님께 도움이 되는 상담을 위해',body:'오늘 바로 보험 가입을 결정해 달라는 말씀을 드리려는 것은 아닙니다.\n고객님께 도움이 되는 컨설팅을 안내드리겠습니다.',next:'protest'},
  broadcast:{title:'흥국화재 10억 통장 방송을\n보고 신청하셨군요.',body:'이 상품에 관심을 가지신 이유가 있으실까요?',options:[['broadcastReason','보장 내용이 궁금해요'],['broadcastReason','보험료가 궁금해요'],['broadcastReason','기존 보험과 비교하고 싶어요'],['broadcastReason','설명을 듣고 싶어요']]},
  broadcastReason:{title:'그렇군요, 고객님.',body:'기존에 가입 중인 보험도 있으실 테고, 방송에서 보신 상품이 고객님께 맞는지 판단하기 어려우실 수 있잖아요.\n고객님 눈으로 직접 보시고 판단하실 수 있도록 도와드리겠습니다.',next:'protest'},
- protest:{title:'이런 모습을 보신 적 있으세요?',body:'보험료를 내고도 보험금 지급 문제로 보험사 앞에서 시위하는 모습을 뉴스에서 보신 적 있으세요?',photo:true,next:'purpose'},
+ protest:{title:'이 그림을 잘 보세요.',body:'보험료를 내고도 보험금 지급 문제로 보험사 앞에서 시위하는 모습을 뉴스에서 보신 적 있으세요?',photo:true,next:'purpose'},
  purpose:{title:'보험을 눈으로 볼 수 있게 해드립니다',body:'CJ 전문 상담사는 고객님께서 이런 어려움을 겪지 않도록, 컨설팅을 통해 보험을 눈으로 보고 판단하실 수 있게 도와드리는 일을 하고 있습니다.',next:'decision'},
  decision:{title:'어떻게 상담을\n이어가시겠어요?',body:'',options:[['avoidTrouble','AI 상담사와 계속 상담하기'],['connectAdvisor','CJ 상담사 연결하기']],proposal:true},
  proposal:{title:'제안서만 먼저 받고 싶으시군요.',body:'고객님의 상황을 모르는 상태에서는 맞춤 설계를 해드리기 어렵습니다.\n직접 뵙고 설명을 들으시면서, 필요한 보장을 고객님이 이해하고 선택하실 수 있도록 도와드리겠습니다.\n계약 여부는 설명을 들으신 뒤 결정하시면 됩니다.',options:[['avoidTrouble','AI 상담사와 계속 상담하기'],['connectAdvisor','CJ 상담사 연결하기']]},
