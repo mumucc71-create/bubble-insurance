@@ -3,11 +3,11 @@
  const BASE='https://isnhhkqorpntnsepiixw.supabase.co';
  const KEY='sb_publishable_W1o4IMAHrP00Os2XGOKJ9Q_rWcXJLpe';
  const login=panel.querySelector('#callbackLogin'),body=panel.querySelector('#callbackList'),status=panel.querySelector('#callbackAdminStatus'),count=panel.querySelector('#callbackCount'),refresh=panel.querySelector('#callbackRefresh'),logout=panel.querySelector('#callbackLogout'),notify=panel.querySelector('#callbackNotify');
- let session=null,busy=false,timer=null,previous=null,stopped=false;
+ let session=null,busy=false,timer=null,previous=null,stopped=false,generation=0;
  const message=t=>status.textContent=t;
  const safeJson=async r=>{try{return await r.json()}catch{return {}}};
  const authHeaders={apikey:KEY,'Content-Type':'application/json'};
- function reset(){session=null;previous=null;clearTimeout(timer);body.replaceChildren();count.textContent='로그인 필요';login.hidden=false;refresh.hidden=true;logout.hidden=true;notify.hidden=true;}
+ function reset(){generation++;session=null;previous=null;clearTimeout(timer);body.replaceChildren();count.textContent='로그인 필요';login.hidden=false;refresh.hidden=true;logout.hidden=true;notify.hidden=true;}
  function schedule(){clearTimeout(timer);if(session&&!stopped&&!document.hidden)timer=setTimeout(load,15000);}
  function render(data){
   const n=Number(data.pending);count.textContent='예약 대기 '+n+'건';
@@ -28,20 +28,21 @@
   previous=ids;
   if(fresh){
    message('새 전화 예약 '+fresh+'건이 접수되었습니다.');
-   if('Notification' in window&&Notification.permission==='granted'){try{new Notification('새 전화 예약',{body:'새 예약 '+fresh+'건 · 관리자에서 확인하세요.',tag:'callback-admin'})}catch{}}
+   if('Notification' in window&&Notification.permission==='granted'){const options={body:'새 예약 '+fresh+'건 · 관리자에서 확인하세요.',tag:'callback-admin'};if('serviceWorker' in navigator){navigator.serviceWorker.register('./callback-notification-sw.js').then(reg=>reg.showNotification('새 전화 예약',options)).catch(()=>{});}else{try{new Notification('새 전화 예약',options)}catch{}}}
   }else message('마지막 확인 '+new Date().toLocaleTimeString('ko-KR'));
  }
  async function load(){
   if(!session||busy||stopped)return;
-  busy=true;refresh.disabled=true;
+  busy=true;refresh.disabled=true;const activeGeneration=generation;
   try{
    if(session.expires<=Date.now()+60000){
     const res=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:authHeaders,body:JSON.stringify({refresh_token:session.refresh}),signal:AbortSignal.timeout(12000)});
-    const d=await safeJson(res);if(!res.ok||!d.access_token||!d.refresh_token){reset();throw Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');}
+    const d=await safeJson(res);if(activeGeneration!==generation)return;if(!res.ok||!d.access_token||!d.refresh_token){reset();throw Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');}
     session={access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in||3600)*1000};
    }
    const res=await fetch(BASE+'/functions/v1/insurance-api/api/admin/callback-reservations',{headers:{Authorization:'Bearer '+session.access},cache:'no-store',signal:AbortSignal.timeout(12000)});
    const data=await safeJson(res);
+   if(activeGeneration!==generation)return;
    if([401,403].includes(res.status)){reset();throw Error('예약 관리자 계정으로 다시 로그인해 주세요.');}
    if(!res.ok||!Array.isArray(data.items)||!Number.isInteger(data.pending))throw Error('예약 정보를 불러오지 못했습니다.');
    render(data);
