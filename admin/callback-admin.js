@@ -28,7 +28,7 @@
   previous=ids;
   if(fresh){
    message('새 전화 예약 '+fresh+'건이 접수되었습니다.');
-   if('Notification' in window&&Notification.permission==='granted'){const options={body:'새 예약 '+fresh+'건 · 관리자에서 확인하세요.',tag:'callback-admin'};if('serviceWorker' in navigator){navigator.serviceWorker.register('./callback-notification-sw.js').then(reg=>reg.showNotification('새 전화 예약',options)).catch(()=>{});}else{try{new Notification('새 전화 예약',options)}catch{}}}
+
   }else message('마지막 확인 '+new Date().toLocaleTimeString('ko-KR'));
  }
  async function load(){
@@ -57,14 +57,44 @@
    const data=await safeJson(res);
    if(!res.ok||!data.access_token||!data.refresh_token)throw Error('관리자 이메일과 비밀번호를 확인해 주세요.');
    session={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+Number(data.expires_in||3600)*1000};
-   login.hidden=true;refresh.hidden=false;logout.hidden=false;notify.hidden=!('Notification' in window);
+   login.hidden=true;refresh.hidden=false;logout.hidden=false;notify.hidden=false;
    message('예약 목록을 확인하고 있습니다.');
   }catch(e){reset();message(e.message||'로그인 실패');}
   finally{login.elements.password.value='';button.disabled=false;busy=false;if(session)load();}
  });
  refresh.onclick=load;
  logout.onclick=async()=>{const token=session?.access;reset();message('로그아웃되었습니다.');if(token)try{await fetch(BASE+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)})}catch{}};
- notify.onclick=async()=>{try{const permission=await Notification.requestPermission();message(permission==='granted'?'관리자 화면이 열려 있을 때 신규 예약 알림을 표시합니다.':'브라우저 알림을 허용하지 않았습니다. 화면의 예약 건수를 확인하세요.')}catch{message('이 기기에서는 브라우저 알림을 사용할 수 없습니다.')}};
+ async function pushApi(action,payload={}){
+  if(!session)throw Error('예약 관리자 로그인이 필요합니다.');
+  const res=await fetch(BASE+'/functions/v1/insurance-api/api/admin/callback-push/'+action,{method:'POST',headers:{Authorization:'Bearer '+session.access,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+  const d=await safeJson(res);if(!res.ok)throw Error(d.error||'알림 연결에 실패했습니다.');return d;
+ }
+ const supportsPush=()=>('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window);
+ const decodeKey=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),x=>x.charCodeAt(0));
+ notify.onclick=async()=>{
+  if(!supportsPush()){message('이 기기는 웹 푸시를 지원하지 않습니다. 안드로이드 Chrome에서 열어 주세요.');return;}
+  notify.disabled=true;
+  try{
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted')throw Error('휴대폰 브라우저의 알림 권한을 허용해 주세요.');
+   message('휴대폰 푸시 알림을 연결하고 있습니다.');
+   await navigator.serviceWorker.register('./callback-sw.js',{scope:'./'});
+   const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('알림 준비 시간이 초과되었습니다.')),15000))]);
+   if(!reg.scope.endsWith('/bubble-insurance/admin/'))throw Error('관리자 앱 알림 범위를 확인해 주세요.');
+   const keys=await pushApi('key');
+   if(typeof keys.publicKey!=='string')throw Error('알림 설정을 불러오지 못했습니다.');
+   const desired=decodeKey(keys.publicKey);
+   let sub=await reg.pushManager.getSubscription();
+   if(sub){const oldKey=new Uint8Array(sub.options.applicationServerKey||[]);if(oldKey.length!==desired.length||oldKey.some((v,i)=>v!==desired[i])){await sub.unsubscribe();sub=null;}}
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:desired});
+   const saved=await pushApi('subscribe',{endpoint:sub.endpoint});
+   if(saved.ok!==true)throw Error('알림 등록을 확인하지 못했습니다.');
+   const test=await pushApi('test',{endpoint:sub.endpoint});
+   if(test.accepted>0){notify.textContent='알림 다시 테스트';message('푸시 등록 완료 · 테스트 알림을 전송했습니다. 휴대폰 알림을 확인해 주세요.');}
+   else message('푸시 등록은 되었으나 테스트 전송이 실패했습니다. 다시 확인해 주세요.');
+  }catch(e){message(e.message||'알림 설정에 실패했습니다.');}
+  finally{notify.disabled=false;}
+ };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else load();});
  window.addEventListener('pagehide',()=>{stopped=true;reset();});window.addEventListener('pageshow',e=>{if(e.persisted){stopped=false;reset();}});
  reset();
