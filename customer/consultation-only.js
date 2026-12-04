@@ -19,7 +19,7 @@ const introPages={
  visualDesign:{title:'보험을 눈으로 확인한다는 건',body:'보험을 직접 설계할 수 있다는 것.',next:'trustedDesign'},
  trustedDesign:{title:'아직도 가족이나 지인이라는 이유만으로 보험을 선택하시나요?',body:'가까운 사람의 추천이라도 큰돈이 들어가는 보험인 만큼, 고객님께 필요한 보장인지 직접 확인해 보세요.',next:'lastingDesign'},
  lastingDesign:{title:'어떤 설계사가 찾아와도 쉽게 흔들리지 않을 만큼 탄탄한 보험을 구경하고 싶으신가요?',body:'고객님께 필요한 보장과 보험료를 직접 비교하고 판단해 보세요.',options:[['connectAdvisor','CJ 상담사 연결하기']]},
- connectAdvisor:{title:'CJ 상담사 연결하기',body:'편하신 상담 방법을 선택해 주세요.',options:[['directCall','직접 전화하기'],['sendSms','문자하기'],['callbackRequest','예약 남기기']]}
+ connectAdvisor:{title:'CJ 상담사 연결하기',body:'편하신 상담 방법을 선택해 주세요.',options:[['directCall','직접 전화하기'],['callbackRequest','예약 남기기']]}
 };
 let introKey='greeting',introHistory=[];
 try{const saved=JSON.parse(sessionStorage.getItem('consultMeetingIntroNextV2')||'null');if(saved?.key==='judgment')saved.key='decision';if(saved&&['callbackRequest','meeting','meetingRequest'].includes(saved.key))saved.key='connectAdvisor';if(saved&&["checklist","cancerBasic","cancerRepeat","cancerTreatment","vascularScope","circulatoryTreatment"].includes(saved.key))saved.key='lastingDesign';if(saved&&introPages[saved.key]){introKey=saved.key;introHistory=(saved.history||[]).filter(k=>introPages[k]);}}catch{}
